@@ -25,7 +25,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/confighub/go-yaml/v3"
+	"go.yaml.in/yaml/v3"
 )
 
 var nodeTests = []struct {
