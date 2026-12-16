@@ -26,7 +26,7 @@ import (
 	"testing"
 	"time"
 
-	"go.yaml.in/yaml/v3"
+	"github.com/confighub/go-yaml/v3"
 )
 
 var marshalIntTest = 123
