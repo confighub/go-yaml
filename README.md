@@ -1,3 +1,13 @@
+> **ConfigHub fork.** This branch is `go.yaml.in/yaml/v3` v3.0.6 with two emitter fixes that v3
+> does not take, since it accepts only security fixes. Both are already in v4:
+>
+> - Folded block scalars no longer gain a blank line before a more-indented line on each
+>   encode (yaml/go-yaml#366, backported in yaml/go-yaml#478).
+> - The emitter's event queue no longer grows to hold the whole stream (yaml/go-yaml#553).
+>
+> Use it in place of `go.yaml.in/yaml/v3` with
+> `replace go.yaml.in/yaml/v3 => github.com/confighub/go-yaml/v3 <version>`.
+
 go.yaml.in/yaml
 ===============
 
