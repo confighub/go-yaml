@@ -144,6 +144,31 @@ func yaml_emitter_set_emitter_error(emitter *yaml_emitter_t, problem string) boo
 
 // Emit an event.
 func yaml_emitter_emit(emitter *yaml_emitter_t, event *yaml_event_t) bool {
+	// Reuse the queue's storage rather than append past the events already
+	// emitted, which would make it as long as the stream.
+	// No more than three events ever wait, so the queue keeps its capacity
+	// however long or deeply nested the stream is.
+	if emitter.events_head == len(emitter.events) {
+		// Every event has been emitted, so the queue can start over.
+		emitter.events = emitter.events[:0]
+		emitter.events_head = 0
+	} else if emitter.events_head > 0 &&
+		len(emitter.events) == cap(emitter.events) {
+		// Move the waiting events to the front, as the scanner does with its
+		// tokens.
+		// The slots before events_head were cleared as their events were
+		// emitted, so only the slots the waiting events leave need clearing.
+		n := copy(emitter.events, emitter.events[emitter.events_head:])
+		start := emitter.events_head
+		if start < n {
+			start = n
+		}
+		for i := start; i < len(emitter.events); i++ {
+			emitter.events[i] = yaml_event_t{}
+		}
+		emitter.events = emitter.events[:n]
+		emitter.events_head = 0
+	}
 	emitter.events = append(emitter.events, *event)
 	for !yaml_emitter_need_more_events(emitter) {
 		event := &emitter.events[emitter.events_head]
